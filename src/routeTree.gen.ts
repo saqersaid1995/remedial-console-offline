@@ -9,6 +9,7 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
+import { Route as UploadRouteImport } from './routes/upload'
 import { Route as TemplatesRouteImport } from './routes/templates'
 import { Route as RecoveredRouteImport } from './routes/recovered'
 import { Route as EventsRouteImport } from './routes/events'
@@ -16,6 +17,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as CustomersIndexRouteImport } from './routes/customers.index'
 import { Route as CustomersLoanNoRouteImport } from './routes/customers.$loanNo'
 
+const UploadRoute = UploadRouteImport.update({
+  id: '/upload',
+  path: '/upload',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const TemplatesRoute = TemplatesRouteImport.update({
   id: '/templates',
   path: '/templates',
@@ -52,6 +58,7 @@ export interface FileRoutesByFullPath {
   '/events': typeof EventsRoute
   '/recovered': typeof RecoveredRoute
   '/templates': typeof TemplatesRoute
+  '/upload': typeof UploadRoute
   '/customers/$loanNo': typeof CustomersLoanNoRoute
   '/customers/': typeof CustomersIndexRoute
 }
@@ -60,6 +67,7 @@ export interface FileRoutesByTo {
   '/events': typeof EventsRoute
   '/recovered': typeof RecoveredRoute
   '/templates': typeof TemplatesRoute
+  '/upload': typeof UploadRoute
   '/customers/$loanNo': typeof CustomersLoanNoRoute
   '/customers': typeof CustomersIndexRoute
 }
@@ -69,6 +77,7 @@ export interface FileRoutesById {
   '/events': typeof EventsRoute
   '/recovered': typeof RecoveredRoute
   '/templates': typeof TemplatesRoute
+  '/upload': typeof UploadRoute
   '/customers/$loanNo': typeof CustomersLoanNoRoute
   '/customers/': typeof CustomersIndexRoute
 }
@@ -79,6 +88,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/recovered'
     | '/templates'
+    | '/upload'
     | '/customers/$loanNo'
     | '/customers/'
   fileRoutesByTo: FileRoutesByTo
@@ -87,6 +97,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/recovered'
     | '/templates'
+    | '/upload'
     | '/customers/$loanNo'
     | '/customers'
   id:
@@ -95,6 +106,7 @@ export interface FileRouteTypes {
     | '/events'
     | '/recovered'
     | '/templates'
+    | '/upload'
     | '/customers/$loanNo'
     | '/customers/'
   fileRoutesById: FileRoutesById
@@ -104,12 +116,20 @@ export interface RootRouteChildren {
   EventsRoute: typeof EventsRoute
   RecoveredRoute: typeof RecoveredRoute
   TemplatesRoute: typeof TemplatesRoute
+  UploadRoute: typeof UploadRoute
   CustomersLoanNoRoute: typeof CustomersLoanNoRoute
   CustomersIndexRoute: typeof CustomersIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
+    '/upload': {
+      id: '/upload'
+      path: '/upload'
+      fullPath: '/upload'
+      preLoaderRoute: typeof UploadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/templates': {
       id: '/templates'
       path: '/templates'
@@ -160,6 +180,7 @@ const rootRouteChildren: RootRouteChildren = {
   EventsRoute: EventsRoute,
   RecoveredRoute: RecoveredRoute,
   TemplatesRoute: TemplatesRoute,
+  UploadRoute: UploadRoute,
   CustomersLoanNoRoute: CustomersLoanNoRoute,
   CustomersIndexRoute: CustomersIndexRoute,
 }
