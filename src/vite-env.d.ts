@@ -1,12 +1,7 @@
 /// <reference types="vite/client" />
 
-// Vite's built-in asset typings (node_modules/vite/client.d.ts) don't cover
-// .docx — imported as a build-time-inlined base64 data: URI string (see
-// the notice-template import), never fetched over the network. The sql.js
-// .wasm binary is imported via the already-typed `?url` suffix instead
-// (see src/lib/localdb/db.ts) since Vite 7 intercepts plain .wasm imports
-// for its own ESM-wasm-integration handling.
-declare module "*.docx" {
-  const src: string;
-  export default src;
-}
+// Binary assets (sql.js's .wasm, the bundled notice-template.docx) are
+// always imported with an explicit `?url` suffix, which vite/client.d.ts
+// already types generically (`declare module '*?url'`) — inlined as base64
+// data: URIs at build time (assetsInlineLimit is raised in vite.config.ts),
+// never fetched over the network. No custom module declarations needed.

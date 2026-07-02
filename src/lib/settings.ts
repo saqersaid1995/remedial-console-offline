@@ -27,7 +27,7 @@ export function getYourName(): string {
 
 type SettingsRow = { key: string; value: string };
 
-async function loadSettings(): Promise<LocalSettings> {
+export async function loadSettings(): Promise<LocalSettings> {
   const { data, error } = await supabase.from<SettingsRow>("settings").select("*");
   if (error) throw error;
   const map = Object.fromEntries((data ?? []).map((r) => [r.key, r.value]));
