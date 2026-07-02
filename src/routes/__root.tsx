@@ -1,6 +1,7 @@
 import { QueryClient } from "@tanstack/react-query";
 import { Outlet, createRootRouteWithContext, Link } from "@tanstack/react-router";
 import { Toaster } from "@/components/ui/sonner";
+import { AppSidebar } from "@/components/app-sidebar";
 
 function NotFoundComponent() {
   return (
@@ -36,12 +37,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
   errorComponent: ErrorComponent,
 });
 
-// Phase 0: bare layout, no sidebar/auth yet — proves the SPA + router + Tailwind
-// pipeline builds and opens correctly via file://. The real app shell
-// (AppSidebar, no login gate) is wired in during Phase 6.
 function RootComponent() {
   return (
     <div className="flex min-h-screen w-full bg-background text-foreground">
+      <AppSidebar />
       <main className="flex-1 min-w-0 overflow-x-hidden">
         <Outlet />
       </main>
