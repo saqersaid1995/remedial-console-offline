@@ -78,7 +78,7 @@ function projectSelect(row: Row, select: string): Row {
   return out;
 }
 
-class QueryBuilder<T = Row> {
+class QueryBuilder<T = Row, IsSingle extends boolean = false> {
   private table: string;
   private _select = "*";
   private _filters: Filter[] = [];
@@ -142,13 +142,13 @@ class QueryBuilder<T = Row> {
     this._range = [from, to];
     return this;
   }
-  maybeSingle() {
+  maybeSingle(): QueryBuilder<T, true> {
     this._single = "maybeSingle";
-    return this;
+    return this as unknown as QueryBuilder<T, true>;
   }
-  single() {
+  single(): QueryBuilder<T, true> {
     this._single = "single";
-    return this;
+    return this as unknown as QueryBuilder<T, true>;
   }
   insert(payload: Row | Row[]) {
     this._op = { kind: "insert", payload };
@@ -270,15 +270,24 @@ class QueryBuilder<T = Row> {
   }
 
   // Thenable — makes `await supabase.from(...)...` and `.then(cb)` both work.
+  // The result shape narrows to a single row (or null) once .single()/
+  // .maybeSingle() has been chained, matching real Supabase's typing so
+  // call sites don't need casts to read e.g. `data.id` after `.single()`.
   then<R>(
-    onFulfilled: (v: { data: T | T[] | null; error: Error | null; count?: number }) => R,
+    onFulfilled: (v: {
+      data: (IsSingle extends true ? T : T[]) | null;
+      error: Error | null;
+      count?: number;
+    }) => R,
   ): Promise<R> {
-    return this.execute().then(onFulfilled);
+    return this.execute().then(
+      (v) => onFulfilled(v as unknown as Parameters<typeof onFulfilled>[0]),
+    );
   }
 }
 
 export const localdb = {
   from<T = Row>(table: string) {
-    return new QueryBuilder<T>(table);
+    return new QueryBuilder<T, false>(table);
   },
 };

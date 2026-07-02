@@ -8,12 +8,16 @@ import wasmDataUri from "sql.js/dist/sql-wasm.wasm?url";
 import schemaSql from "./schema.sql?raw";
 import { loadPersistedDb, scheduleAutosave, flushAutosave } from "./persistence";
 
-function dataUriToUint8Array(uri: string): Uint8Array {
+function dataUriToArrayBuffer(uri: string): ArrayBuffer {
   const base64 = uri.slice(uri.indexOf(",") + 1);
   const bin = atob(base64);
   const bytes = new Uint8Array(bin.length);
   for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  return bytes;
+  // sql.js's wasmBinary option requires a real ArrayBuffer, not the
+  // ArrayBufferLike that Uint8Array#buffer is typed as in newer TS libs —
+  // this Uint8Array is freshly allocated (not a view into a larger
+  // buffer), so .buffer is safe to treat as a plain ArrayBuffer.
+  return bytes.buffer as ArrayBuffer;
 }
 
 let SQL: SqlJsStatic | null = null;
@@ -31,7 +35,7 @@ export async function getDb(): Promise<Database> {
   if (initPromise) return initPromise;
 
   initPromise = (async () => {
-    SQL = await initSqlJs({ wasmBinary: dataUriToUint8Array(wasmDataUri) });
+    SQL = await initSqlJs({ wasmBinary: dataUriToArrayBuffer(wasmDataUri) });
     const persisted = await loadPersistedDb();
     db = persisted ? new SQL.Database(persisted) : await createFreshDb(SQL);
     return db;
@@ -89,7 +93,7 @@ export async function transaction<T>(fn: () => Promise<T>): Promise<T> {
 
 /** Replace the entire in-memory database (used by Import/Restore). */
 export async function replaceDb(bytes: Uint8Array): Promise<void> {
-  if (!SQL) SQL = await initSqlJs({ wasmBinary: dataUriToUint8Array(wasmDataUri) });
+  if (!SQL) SQL = await initSqlJs({ wasmBinary: dataUriToArrayBuffer(wasmDataUri) });
   db = new SQL.Database(bytes);
   await flushAutosave(db);
 }
