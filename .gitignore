@@ -12,6 +12,10 @@ dist
 dist-ssr
 *.local
 
+# Packaged deliverable (built by `npm run build`, not source)
+deliverable/
+*.zip
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
