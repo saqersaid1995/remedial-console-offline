@@ -7,10 +7,10 @@ import {
   Activity,
   TrendingDown,
   Settings as SettingsIcon,
-  Landmark,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useLocalSettings } from "@/lib/settings";
+import bankLogo from "@/assets/bank-logo.png";
 
 // Ported from the online app's app-sidebar.tsx with the login/role system
 // removed entirely: no isAdmin/adminOnly filtering, no /users nav item, no
@@ -35,9 +35,8 @@ export function AppSidebar() {
     <aside className="w-60 shrink-0 bg-sidebar text-sidebar-foreground border-r border-sidebar-border flex flex-col sticky top-0 h-screen self-start">
       <div className="px-5 py-5 border-b border-sidebar-border">
         <div className="flex items-center gap-2.5">
-          {/* TODO: swap for the real bank logo (src/assets/bank-logo.png) once provided */}
           <div className="size-9 rounded-md bg-white grid place-items-center overflow-hidden">
-            <Landmark className="size-5 text-primary" />
+            <img src={bankLogo} alt="Bank logo" className="size-8 object-contain" />
           </div>
           <div>
             <div className="text-sm font-semibold leading-tight">Remedial</div>
