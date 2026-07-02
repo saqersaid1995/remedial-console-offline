@@ -29,7 +29,19 @@ export function scheduleAutosave(d: Database) {
   if (saveTimer) clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     saveTimer = null;
-    if (pendingDb) void doSave(pendingDb);
+    // Clear pendingDb before handing off to doSave (not after it resolves):
+    // this was the source of a real bug — pendingDb previously stayed set
+    // to this same (now up-to-date) reference indefinitely, so a *later*
+    // event (e.g. the beforeunload listener firing after an unrelated
+    // replaceDb() call swapped in a different Database object) would
+    // re-save this stale snapshot and silently clobber newer data. Found
+    // via an end-to-end test: delete a file, then Import a previously
+    // exported copy that still had it — after reload the file was gone,
+    // because beforeunload re-saved the stale pre-import state on top of
+    // the correctly-imported one.
+    const toSave = pendingDb;
+    pendingDb = null;
+    if (toSave) void doSave(toSave);
   }, AUTOSAVE_DEBOUNCE_MS);
 }
 
@@ -39,6 +51,9 @@ export async function flushAutosave(d: Database) {
     clearTimeout(saveTimer);
     saveTimer = null;
   }
+  // This save supersedes anything previously scheduled — see the note in
+  // scheduleAutosave about why a stale pendingDb reference is dangerous.
+  pendingDb = null;
   await doSave(d);
 }
 

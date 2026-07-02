@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as UploadRouteImport } from './routes/upload'
 import { Route as TemplatesRouteImport } from './routes/templates'
+import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as RecoveredRouteImport } from './routes/recovered'
 import { Route as EventsRouteImport } from './routes/events'
 import { Route as IndexRouteImport } from './routes/index'
@@ -25,6 +26,11 @@ const UploadRoute = UploadRouteImport.update({
 const TemplatesRoute = TemplatesRouteImport.update({
   id: '/templates',
   path: '/templates',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SettingsRoute = SettingsRouteImport.update({
+  id: '/settings',
+  path: '/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const RecoveredRoute = RecoveredRouteImport.update({
@@ -57,6 +63,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/events': typeof EventsRoute
   '/recovered': typeof RecoveredRoute
+  '/settings': typeof SettingsRoute
   '/templates': typeof TemplatesRoute
   '/upload': typeof UploadRoute
   '/customers/$loanNo': typeof CustomersLoanNoRoute
@@ -66,6 +73,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/events': typeof EventsRoute
   '/recovered': typeof RecoveredRoute
+  '/settings': typeof SettingsRoute
   '/templates': typeof TemplatesRoute
   '/upload': typeof UploadRoute
   '/customers/$loanNo': typeof CustomersLoanNoRoute
@@ -76,6 +84,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/events': typeof EventsRoute
   '/recovered': typeof RecoveredRoute
+  '/settings': typeof SettingsRoute
   '/templates': typeof TemplatesRoute
   '/upload': typeof UploadRoute
   '/customers/$loanNo': typeof CustomersLoanNoRoute
@@ -87,6 +96,7 @@ export interface FileRouteTypes {
     | '/'
     | '/events'
     | '/recovered'
+    | '/settings'
     | '/templates'
     | '/upload'
     | '/customers/$loanNo'
@@ -96,6 +106,7 @@ export interface FileRouteTypes {
     | '/'
     | '/events'
     | '/recovered'
+    | '/settings'
     | '/templates'
     | '/upload'
     | '/customers/$loanNo'
@@ -105,6 +116,7 @@ export interface FileRouteTypes {
     | '/'
     | '/events'
     | '/recovered'
+    | '/settings'
     | '/templates'
     | '/upload'
     | '/customers/$loanNo'
@@ -115,6 +127,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   EventsRoute: typeof EventsRoute
   RecoveredRoute: typeof RecoveredRoute
+  SettingsRoute: typeof SettingsRoute
   TemplatesRoute: typeof TemplatesRoute
   UploadRoute: typeof UploadRoute
   CustomersLoanNoRoute: typeof CustomersLoanNoRoute
@@ -135,6 +148,13 @@ declare module '@tanstack/react-router' {
       path: '/templates'
       fullPath: '/templates'
       preLoaderRoute: typeof TemplatesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/settings': {
+      id: '/settings'
+      path: '/settings'
+      fullPath: '/settings'
+      preLoaderRoute: typeof SettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/recovered': {
@@ -179,6 +199,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EventsRoute: EventsRoute,
   RecoveredRoute: RecoveredRoute,
+  SettingsRoute: SettingsRoute,
   TemplatesRoute: TemplatesRoute,
   UploadRoute: UploadRoute,
   CustomersLoanNoRoute: CustomersLoanNoRoute,

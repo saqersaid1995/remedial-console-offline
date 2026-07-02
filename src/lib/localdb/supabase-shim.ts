@@ -16,6 +16,7 @@
 //   - No `.rpc()`, `.textSearch()`, realtime, or `.csv()`.
 import { queryAll, transaction, getDb } from "./db";
 import { scheduleAutosave } from "./persistence";
+import { storageShim } from "./storage-shim";
 
 type Row = Record<string, unknown>;
 type Filter = { col: string; op: "eq" | "neq" | "in" | "gte" | "lte" | "gt" | "lt" | "is"; val: unknown };
@@ -290,4 +291,5 @@ export const localdb = {
   from<T = Row>(table: string) {
     return new QueryBuilder<T, false>(table);
   },
+  storage: storageShim,
 };

@@ -92,11 +92,13 @@ export function NoticeDialog({ open, onOpenChange, customer }: Props) {
   }, [deadlineDays]);
 
   const buildDocxBlob = async (): Promise<Blob> => {
-    // Phase 3: always use the bundled default template. Phase 5 adds a
-    // per-install custom template stored in the local_files table, tried
-    // first here (same precedence the online app had for the user's
-    // per-account Supabase Storage template).
-    const buf = dataUriToArrayBuffer(noticeTemplateDataUri);
+    // Try the per-install custom template (uploaded via Templates ->
+    // Notice Letter (Word)) first, same precedence the online app had for
+    // the user's per-account Supabase Storage template. Fall back to the
+    // bundled default (inlined as base64 — no fetch(), works under file://).
+    let buf: ArrayBuffer;
+    const { data } = await supabase.storage.from("notice-templates").download("notice.docx");
+    buf = data ? await data.arrayBuffer() : dataUriToArrayBuffer(noticeTemplateDataUri);
     const zip = new PizZip(buf);
     const doc = new Docxtemplater(zip, {
       delimiters: { start: "{{", end: "}}" },
