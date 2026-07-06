@@ -177,6 +177,7 @@ CREATE TABLE recovery_tracking (
   payment_mode TEXT,
   recovery_date TEXT NOT NULL DEFAULT (datetime('now')),
   upload_id TEXT,
+  exit_reason TEXT,
   review_note TEXT,
   reviewed INTEGER DEFAULT 0,
   reviewed_at TEXT,

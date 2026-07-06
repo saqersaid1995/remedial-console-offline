@@ -16,6 +16,9 @@ dist-ssr
 deliverable/
 *.zip
 
+# Local/migrated database exports — contain real customer data, never commit
+*.sqlite
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
