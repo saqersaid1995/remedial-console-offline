@@ -5,7 +5,7 @@
 -- key again (the online app used id+composite(assigned_officer_id,loan_no)
 -- specifically to support multiple officers sharing one cloud database).
 
-CREATE TABLE customers (
+CREATE TABLE IF NOT EXISTS customers (
   loan_no TEXT PRIMARY KEY,
   borrower_name TEXT,
   branch TEXT,
@@ -41,13 +41,13 @@ CREATE TABLE customers (
   deleted_by TEXT,
   raw_data TEXT
 );
-CREATE INDEX idx_customers_active ON customers(is_active, is_deleted);
-CREATE INDEX idx_customers_pastdue ON customers(total_past_due);
+CREATE INDEX IF NOT EXISTS idx_customers_active ON customers(is_active, is_deleted);
+CREATE INDEX IF NOT EXISTS idx_customers_pastdue ON customers(total_past_due);
 
-CREATE VIEW active_customers AS
+CREATE VIEW IF NOT EXISTS active_customers AS
   SELECT * FROM customers WHERE is_deleted = 0;
 
-CREATE TABLE activities (
+CREATE TABLE IF NOT EXISTS activities (
   id TEXT PRIMARY KEY,
   loan_no TEXT NOT NULL,
   activity_type TEXT NOT NULL,
@@ -79,10 +79,10 @@ CREATE TABLE activities (
   assigned_officer TEXT,
   legal_notes TEXT
 );
-CREATE INDEX idx_activities_loan ON activities(loan_no, created_at);
-CREATE INDEX idx_activities_created ON activities(created_at);
+CREATE INDEX IF NOT EXISTS idx_activities_loan ON activities(loan_no, created_at);
+CREATE INDEX IF NOT EXISTS idx_activities_created ON activities(created_at);
 
-CREATE TABLE tasks (
+CREATE TABLE IF NOT EXISTS tasks (
   id TEXT PRIMARY KEY,
   loan_no TEXT,
   title TEXT NOT NULL,
@@ -97,7 +97,7 @@ CREATE TABLE tasks (
   completed_at TEXT
 );
 
-CREATE TABLE customer_contacts (
+CREATE TABLE IF NOT EXISTS customer_contacts (
   id TEXT PRIMARY KEY,
   loan_no TEXT NOT NULL,
   contact_name TEXT NOT NULL,
@@ -111,10 +111,10 @@ CREATE TABLE customer_contacts (
   updated_at TEXT NOT NULL DEFAULT (datetime('now')),
   created_by TEXT
 );
-CREATE INDEX idx_contacts_loan ON customer_contacts(loan_no);
+CREATE INDEX IF NOT EXISTS idx_contacts_loan ON customer_contacts(loan_no);
 
 -- owner_user_id/owner_username dropped: templates are global to this install
-CREATE TABLE message_templates (
+CREATE TABLE IF NOT EXISTS message_templates (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
   category TEXT NOT NULL DEFAULT 'custom',
@@ -130,7 +130,7 @@ CREATE TABLE message_templates (
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
-CREATE TABLE upload_snapshots (
+CREATE TABLE IF NOT EXISTS upload_snapshots (
   id TEXT PRIMARY KEY,
   filename TEXT NOT NULL,
   uploaded_at TEXT NOT NULL DEFAULT (datetime('now')),
@@ -143,7 +143,7 @@ CREATE TABLE upload_snapshots (
   deleted_by TEXT
 );
 
-CREATE TABLE snapshot_rows (
+CREATE TABLE IF NOT EXISTS snapshot_rows (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   snapshot_id TEXT NOT NULL REFERENCES upload_snapshots(id),
   loan_no TEXT NOT NULL,
@@ -152,11 +152,11 @@ CREATE TABLE snapshot_rows (
   pdays INTEGER,
   loan_status TEXT
 );
-CREATE INDEX idx_snapshot_rows_snap ON snapshot_rows(snapshot_id);
+CREATE INDEX IF NOT EXISTS idx_snapshot_rows_snap ON snapshot_rows(snapshot_id);
 
 -- officer_id scoping dropped: "activity in last 30 days" applies to any
 -- activity, since there's only one user of this install.
-CREATE TABLE recovery_tracking (
+CREATE TABLE IF NOT EXISTS recovery_tracking (
   id TEXT PRIMARY KEY,
   loan_number TEXT NOT NULL,
   customer_name TEXT,
@@ -183,10 +183,10 @@ CREATE TABLE recovery_tracking (
   reviewed_at TEXT,
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
-CREATE INDEX idx_recovery_loan ON recovery_tracking(loan_number, recovery_date);
-CREATE INDEX idx_recovery_status ON recovery_tracking(recovery_status);
+CREATE INDEX IF NOT EXISTS idx_recovery_loan ON recovery_tracking(loan_number, recovery_date);
+CREATE INDEX IF NOT EXISTS idx_recovery_status ON recovery_tracking(recovery_status);
 
-CREATE TABLE event_icbs_flags (
+CREATE TABLE IF NOT EXISTS event_icbs_flags (
   event_id TEXT PRIMARY KEY,
   loan_no TEXT NOT NULL,
   marked_by TEXT,
@@ -196,12 +196,12 @@ CREATE TABLE event_icbs_flags (
 
 -- New tables (didn't exist online): replace Supabase Storage + auth-derived
 -- identity so the whole app's state lives in one exportable .sqlite file.
-CREATE TABLE settings (
+CREATE TABLE IF NOT EXISTS settings (
   key TEXT PRIMARY KEY,
   value TEXT
 );
 
-CREATE TABLE local_files (
+CREATE TABLE IF NOT EXISTS local_files (
   path TEXT PRIMARY KEY,
   content_type TEXT NOT NULL,
   data BLOB NOT NULL,

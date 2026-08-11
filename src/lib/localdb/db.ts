@@ -24,9 +24,22 @@ let SQL: SqlJsStatic | null = null;
 let db: Database | null = null;
 let initPromise: Promise<Database> | null = null;
 
+// schema.sql uses CREATE TABLE/INDEX/VIEW IF NOT EXISTS throughout, so
+// re-running it against an already-persisted (or just-imported) database is
+// safe and only creates whatever tables/indexes are missing. This is the
+// only migration mechanism in the app: a persisted IndexedDB snapshot (or an
+// imported .sqlite backup) can predate later additions to schema.sql, and
+// without reconciling it against the current schema on every load, features
+// added after someone's first launch (e.g. the local_files table backing
+// notice-template uploads) silently fail with "no such table" on existing
+// installs while working fine for brand-new ones.
+function ensureSchema(d: Database) {
+  d.run(schemaSql);
+}
+
 async function createFreshDb(sql: SqlJsStatic): Promise<Database> {
   const d = new sql.Database();
-  d.run(schemaSql);
+  ensureSchema(d);
   return d;
 }
 
@@ -37,7 +50,12 @@ export async function getDb(): Promise<Database> {
   initPromise = (async () => {
     SQL = await initSqlJs({ wasmBinary: dataUriToArrayBuffer(wasmDataUri) });
     const persisted = await loadPersistedDb();
-    db = persisted ? new SQL.Database(persisted) : await createFreshDb(SQL);
+    if (persisted) {
+      db = new SQL.Database(persisted);
+      ensureSchema(db);
+    } else {
+      db = await createFreshDb(SQL);
+    }
     return db;
   })();
 
@@ -95,6 +113,7 @@ export async function transaction<T>(fn: () => Promise<T>): Promise<T> {
 export async function replaceDb(bytes: Uint8Array): Promise<void> {
   if (!SQL) SQL = await initSqlJs({ wasmBinary: dataUriToArrayBuffer(wasmDataUri) });
   db = new SQL.Database(bytes);
+  ensureSchema(db);
   await flushAutosave(db);
 }
 

@@ -1,5 +1,6 @@
 import { get, set, createStore } from "idb-keyval";
 import type { Database } from "sql.js";
+import { toast } from "sonner";
 
 const store = createStore("remedial-console", "snapshots");
 const SNAPSHOT_KEY = "db";
@@ -20,7 +21,19 @@ export async function loadPersistedDb(): Promise<Uint8Array | null> {
 
 async function doSave(d: Database) {
   const bytes = d.export();
-  await set(SNAPSHOT_KEY, bytes, store);
+  try {
+    await set(SNAPSHOT_KEY, bytes, store);
+  } catch (err) {
+    // IndexedDB writes can fail (quota exceeded, private browsing, or
+    // restricted under file://) with no other feedback path — the caller is
+    // usually a fire-and-forget scheduled save, so surface it directly here
+    // instead of letting it become a silent unhandled rejection that leaves
+    // the user's latest changes unsaved with no indication anything's wrong.
+    toast.error(
+      `Failed to save your changes locally: ${err instanceof Error ? err.message : String(err)}. Export a backup from Settings before closing this tab.`,
+    );
+    throw err;
+  }
 }
 
 /** Debounced autosave — called after every mutating shim operation. */
@@ -41,7 +54,9 @@ export function scheduleAutosave(d: Database) {
     // the correctly-imported one.
     const toSave = pendingDb;
     pendingDb = null;
-    if (toSave) void doSave(toSave);
+    // doSave() already surfaces failures via toast; swallow the rejection
+    // here so it doesn't also show up as an unhandled promise rejection.
+    if (toSave) void doSave(toSave).catch(() => {});
   }, AUTOSAVE_DEBOUNCE_MS);
 }
 
@@ -62,7 +77,7 @@ export async function flushAutosave(d: Database) {
 // small.
 if (typeof window !== "undefined") {
   window.addEventListener("beforeunload", () => {
-    if (pendingDb) void doSave(pendingDb);
+    if (pendingDb) void doSave(pendingDb).catch(() => {});
   });
 }
 
